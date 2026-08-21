@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>My Form</title>
+</head>
+<body>
+    <style>
+        :root {
+            --ink: #2f3b52;
+            --line: #c7cede;
+            --accent: #4a5fbf;
+            --accent-dark: #3a4a99;
+            --bg: #eef1f8;
+            --card: #ffffff;
+            --error: #c0392b;
+            --success: #1e8f5f;
+        }
+        * { box-sizing: border-box; }
+        body{
+            margin: 0;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: var(--bg);
+            font-family: Georgia, 'Times New Roman', serif;
+            color: var(--ink);
+            padding: 24px;
+ }
+ .card{
+    background:var(--card);
+    width: 100%;
+    max-width: 420px;
+    padding: 20px 36px;
+    border-radius: 10px;
+    box-shadow: 0 12px 30px rgba(47, 59, 82, 0.12);
+    border: 1px solid var(--line);
+ }
+h1{
+    margin:0 o 6px;
+    font-size: 28px;
+}
+p.subtitle {
+margin: 0 0 28px;
+font-family: Arial, sans-serif;
+font-size: 14px;
+color: #6b7690;
+}
+
+.field {
+margin-bottom: 18px;
+display: flex;
+flex-direction: column;
+}
+
+label {
+font-size: 14px;
+margin-bottom: 6px;
+}
+
+input {
+font-family: Arial, sans-serif;
+font-size: 15px;
+padding: 10px 12px;
+border: 1px solid var(--line);
+border-radius: 6px;
+outline: none;
+transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+input:focus {
+border-color: var(--accent);
+box-shadow: 0 0 0 3px rgba(74, 95, 191, 0.15);
+}
+
+input.invalid {
+border-color: var(--error);
+}
+
+.error-msg {
+font-family: Arial, sans-serif;
+font-size: 12px;
+color: var(--error);
+min-height: 16px;
+margin-top: 4px;
+}
+
+button {
+width: 100%;
+padding: 12px;
+margin-top: 8px;
+font-family: Arial, sans-serif;
+font-size: 15px;
+font-weight: bold;
+color: #fff;
+background: var(--accent);
+border: none;
+border-radius: 6px;
+cursor: pointer;
+transition: background 0.15s ease;
+}
+
+button:hover { background: var(--accent-dark); }
+
+.status {
+margin-top: 16px;
+font-family: Arial, sans-serif;
+font-size: 14px;
+text-align: center;
+color: var(--success);
+display: none;
+}
+
+.status.show { display: block; }
+</style>
+</head>
+<body>
+    <div class="card">
+<h1>My first form</h1>
+<p class="subtitle">Fill in your details to register</p>
+
+<form id="regForm" novalidate>
+<div class="field">
+<label for="firstName">What is your name</label>
+<input type="text" id="firstName" name="firstName">
+<div class="error-msg" id="firstNameError"></div>
+</div>
+
+<div class="field">
+<label for="surname">What is your surname</label>
+<input type="text" id="surname" name="surname">
+<div class="error-msg" id="surnameError"></div>
+</div>
+
+<div class="field">
+<label for="email">Email address</label>
+<input type="email" id="email" name="email">
+<div class="error-msg" id="emailError"></div>
+</div>
+
+<div class="field">
+<label for="phone">Phone number</label>
+<input type="tel" id="phone" name="phone" placeholder="e.g. 0705455432">
+<div class="error-msg" id="phoneError"></div>
+</div>
+
+<div class="field">
+<label for="password">Password</label>
+<input type="password" id="password" name="password">
+<div class="error-msg" id="passwordError"></div>
+</div>
+
+<button type="submit">Register</button>
+<div class="status" id="status"></div>
+</form>
+</div>
+
+<script>
+const form = document.getElementById('regForm');
+const status = document.getElementById('status');
+
+function showError(fieldId, message) {
+document.getElementById(fieldId).classList.add('invalid');
+document.getElementById(fieldId + 'Error').textContent = message;
+}
+
+function clearError(fieldId) {
+document.getElementById(fieldId).classList.remove('invalid');
+document.getElementById(fieldId + 'Error').textContent = '';
+}
+
+function validate() {
+let valid = true;
+
+const firstName = document.getElementById('firstName').value.trim();
+const surname = document.getElementById('surname').value.trim();
+const email = document.getElementById('email').value.trim();
+const phone = document.getElementById('phone').value.trim();
+const password = document.getElementById('password').value;
+
+clearError('firstName');
+clearError('surname');
+clearError('email');
+clearError('phone');
+clearError('password');
+
+if (firstName.length < 2) {
+showError('firstName', 'Enter your first name (2+ characters).');
+valid = false;
+}
+
+if (surname.length < 2) {
+showError('surname', 'Enter your surname (2+ characters).');
+valid = false;
+}
+
+const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+if (!emailPattern.test(email)) {
+showError('email', 'Enter a valid email address.');
+valid = false;
+}
+
+const phonePattern = /^[0-9+\s()-]{7,15}$/;
+if (!phonePattern.test(phone)) {
+showError('phone', 'Enter a valid phone number.');
+valid = false;
+}
+
+if (password.length < 6) {
+showError('password', 'Password must be at least 6 characters.');
+valid = false;
+}
+
+return valid;
+}
+
+form.addEventListener('submit', function (e) {
+e.preventDefault();
+status.classList.remove('show');
+
+if (!validate()) return;
+
+const entry = {
+firstName: document.getElementById('firstName').value.trim(),
+surname: document.getElementById('surname').value.trim(),
+email: document.getElementById('email').value.trim(),
+phone: document.getElementById('phone').value.trim(),
+registeredAt: new Date().toISOString()
+};
+
+// Save locally in the browser (persists between visits on this device)
+const existing = JSON.parse(localStorage.getItem('registrations') || '[]');
+existing.push(entry);
+localStorage.setItem('registrations', JSON.stringify(existing));
+
+status.textContent = 'Registered successfully!';
+status.classList.add('show');
+form.reset();
+});
+</script>
+
+</body>
+</html>
